@@ -49,6 +49,8 @@ main :: proc() {
             }
         }
 
+        pixel.line(&game_s, 100, 100, 200, 200, pixel.pack_rgba(255, 255, 255, 255))
+
         render.frame(&game_s)
         dx += 1
         dy += 1
