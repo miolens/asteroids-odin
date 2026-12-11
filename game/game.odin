@@ -11,7 +11,10 @@ init_flags :: SDL.INIT_VIDEO
 
 Game :: struct {
     window: ^SDL.Window,
+    width, height: u32,
     gpudevice: ^SDL.GPUDevice,
+    fb_texture: ^SDL.GPUTexture,
+    xfer_buffer: ^SDL.GPUTransferBuffer,
     pixels: []u32
 }
 
@@ -39,11 +42,14 @@ init :: proc() -> Result {
         return SDL.GetError()
     }
 
+    game.width = window_width
+    game.height = window_height
+
     if !SDL.ClaimWindowForGPUDevice(game.gpudevice, game.window) {
         return SDL.GetError()
     }
 
-    text_info := SDL.GPUTextureCreateInfo{
+    fb_info := SDL.GPUTextureCreateInfo{
         type = .D2,
         format = .R8G8B8A8_UNORM,
         usage = {.SAMPLER},
@@ -52,6 +58,22 @@ init :: proc() -> Result {
         layer_count_or_depth = 1,
         num_levels = 1
     }
+
+    game.fb_texture = SDL.CreateGPUTexture(game.gpudevice, fb_info)
+
+    if game.fb_texture == nil {
+        return SDL.GetError()
+    }
+
+    game.xfer_buffer = SDL.CreateGPUTransferBuffer(game.gpudevice, SDL.GPUTransferBufferCreateInfo{
+        usage = .UPLOAD,
+        size = u32(window_width * window_height * size_of(u32))
+    })
+
+    if game.xfer_buffer == nil {
+        return SDL.GetError()
+    }
+
     
     game.pixels = make([]u32, window_width * window_height)
 
@@ -63,5 +85,18 @@ init :: proc() -> Result {
 }
 
 destroy :: proc (game: ^Game) {
-    delete(game.pixels)
+    pixels := game.pixels
+    gpudevice := game.gpudevice
+    window := game.window
+    xfer_buffer := game.xfer_buffer
+    fb_texture := game.fb_texture
+
+    if pixels != nil do delete(game.pixels)
+    if xfer_buffer != nil do SDL.ReleaseGPUTransferBuffer(gpudevice, xfer_buffer)
+    if fb_texture != nil do SDL.ReleaseGPUTexture(gpudevice, fb_texture)
+    if window != nil && gpudevice != nil do SDL.ReleaseWindowFromGPUDevice(gpudevice, window)
+    if window != nil do SDL.DestroyWindow(window) 
+    if gpudevice != nil do SDL.DestroyGPUDevice(gpudevice)
+
+    SDL.Quit()
 }
