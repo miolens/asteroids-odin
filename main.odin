@@ -28,11 +28,10 @@ main :: proc() {
 
     l_tick := SDL.GetTicksNS()
 
-
     e: SDL.Event
 
-    dx: u32 = 1
-    dy: u32 = 1
+    dx: u32 
+    dy: u32 
 
     main_l: for {
         for SDL.PollEvent(&e) {
@@ -43,16 +42,15 @@ main :: proc() {
         }
 
         slice.fill(game_s.pixels, pixel.pack_rgba(0, 0, 0, 0))
-        white := pixel.pack_rgba(255, 255, 255, 255)
 
         for i in 0..<100 {
             for j in 0..<100 {
-                pixel.write(&game_s, u32(i) + dx, u32(j) + dy, white)
+                pixel.write(&game_s, u32(i) + dx, u32(j) + dy, pixel.pack_rgba(u8(i * 255/100), u8(j * 255/100), 0, 255))
             }
         }
 
         render.frame(&game_s)
-        dx += 3
-        dy += 3
+        dx += 1
+        dy += 1
     }
 }
