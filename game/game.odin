@@ -2,101 +2,95 @@ package game
 
 import SDL "vendor:sdl3"
 
-window_name     :: "Asteroids"
-window_width    :: 1000 
-window_height   :: 1000  
-window_flags    :: SDL.WindowFlags{}
+WINDOW_NAME     :: "Asteroids"
+WINDOW_WIDTH    :: 1000 
+WINDOW_HEIGHT   :: 1000  
+WINDOW_FLAGS    :: SDL.WindowFlags{}
 
-init_flags :: SDL.INIT_VIDEO
+INIT_FLAGS :: SDL.INIT_VIDEO
 
 Game :: struct {
     window: ^SDL.Window,
     width, height: u32,
-    gpudevice: ^SDL.GPUDevice,
+    gpu: ^SDL.GPUDevice,
     fb_texture: ^SDL.GPUTexture,
     xfer_buffer: ^SDL.GPUTransferBuffer,
-    pixels: []u32
+    pixels: []u32,
 }
 
-Result :: union {
-    Game,
-    cstring
-}
-
-init :: proc() -> Result {
-    if !SDL.Init(init_flags) {
-        return SDL.GetError()
+init :: proc() -> (Game, cstring) {
+    if !SDL.Init(INIT_FLAGS) {
+        return Game{}, SDL.GetError()
     } 
 
     game: Game
 
-    game.gpudevice = SDL.CreateGPUDevice({.SPIRV, .DXIL, .MSL}, false, nil)
+    game.gpu = SDL.CreateGPUDevice({.SPIRV, .DXIL, .MSL}, false, nil)
 
-    if game.gpudevice == nil {
-        return SDL.GetError()
+    if game.gpu == nil {
+        return Game{}, SDL.GetError()
     }
 
-    game.window = SDL.CreateWindow(window_name, window_width, window_height, window_flags)
+    game.window = SDL.CreateWindow(WINDOW_NAME, WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_FLAGS)
 
     if game.window == nil {
-        return SDL.GetError()
+        return Game{}, SDL.GetError()
     }
 
-    game.width = window_width
-    game.height = window_height
+    game.width = WINDOW_WIDTH
+    game.height = WINDOW_HEIGHT
 
-    if !SDL.ClaimWindowForGPUDevice(game.gpudevice, game.window) {
-        return SDL.GetError()
+    if !SDL.ClaimWindowForGPUDevice(game.gpu, game.window) {
+        return Game{}, SDL.GetError()
     }
 
     fb_info := SDL.GPUTextureCreateInfo{
         type = .D2,
         format = .R8G8B8A8_UNORM,
         usage = {.SAMPLER},
-        width = window_width,
-        height = window_height,
+        width = WINDOW_WIDTH,
+        height = WINDOW_HEIGHT,
         layer_count_or_depth = 1,
         num_levels = 1
     }
 
-    game.fb_texture = SDL.CreateGPUTexture(game.gpudevice, fb_info)
+    game.fb_texture = SDL.CreateGPUTexture(game.gpu, fb_info)
 
     if game.fb_texture == nil {
-        return SDL.GetError()
+        return Game{}, SDL.GetError()
     }
 
-    game.xfer_buffer = SDL.CreateGPUTransferBuffer(game.gpudevice, SDL.GPUTransferBufferCreateInfo{
+    game.xfer_buffer = SDL.CreateGPUTransferBuffer(game.gpu, SDL.GPUTransferBufferCreateInfo{
         usage = .UPLOAD,
-        size = u32(window_width * window_height * size_of(u32))
+        size = u32(WINDOW_WIDTH * WINDOW_HEIGHT * size_of(u32))
     })
 
     if game.xfer_buffer == nil {
-        return SDL.GetError()
+        return Game{}, SDL.GetError()
     }
-
     
-    game.pixels = make([]u32, window_width * window_height)
+    game.pixels = make([]u32, WINDOW_WIDTH * WINDOW_HEIGHT)
 
     if game.pixels == nil {
-        return "make failed\n"
+        return Game{}, "make failed\n"
     }
 
-    return game
+    return game, nil
 }
 
 destroy :: proc (game: ^Game) {
     pixels := game.pixels
-    gpudevice := game.gpudevice
+    gpu := game.gpu
     window := game.window
     xfer_buffer := game.xfer_buffer
     fb_texture := game.fb_texture
 
     if pixels != nil do delete(game.pixels)
-    if xfer_buffer != nil do SDL.ReleaseGPUTransferBuffer(gpudevice, xfer_buffer)
-    if fb_texture != nil do SDL.ReleaseGPUTexture(gpudevice, fb_texture)
-    if window != nil && gpudevice != nil do SDL.ReleaseWindowFromGPUDevice(gpudevice, window)
+    if xfer_buffer != nil do SDL.ReleaseGPUTransferBuffer(gpu, xfer_buffer)
+    if fb_texture != nil do SDL.ReleaseGPUTexture(gpu, fb_texture)
+    if window != nil && gpu != nil do SDL.ReleaseWindowFromGPUDevice(gpu, window)
     if window != nil do SDL.DestroyWindow(window) 
-    if gpudevice != nil do SDL.DestroyGPUDevice(gpudevice)
+    if gpu != nil do SDL.DestroyGPUDevice(gpu)
 
     SDL.Quit()
 }

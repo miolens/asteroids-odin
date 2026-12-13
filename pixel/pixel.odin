@@ -1,7 +1,11 @@
 package pixel
 
+import "core:math"
 import SDL "vendor:sdl3"
 import "../game"
+import "../vector"
+
+Vec2 :: vector.Vec2
 
 Game :: game.Game
 
@@ -14,22 +18,12 @@ write :: proc(game_s: ^Game, x,y: u32, clr: u32) {
     game_s.pixels[y * width + x] = clr
 }
 
-line :: proc (game_s: ^Game, x1,y1,x2,y2: u32, clr: u32) {
-    dx: i32 = i32(x2) - i32(x1)
-    dy: i32 = i32(y2) - i32(y1)
-    d: i32 = 2*dy - dx
-    y: i32 = i32(y1)
+line :: proc(game_s: ^Game, v1, v2: Vec2, clr: u32) {
+    // TODO
+}
 
-    for x in 0..<dx {
-       write(game_s, u32(x), u32(y), clr)
-
-       if d > 0 {
-           y += 1
-           d += 2*dy - 2*dx
-       } else {
-           d += 2*dy 
-       }
-    } 
+rasterize :: proc(game_s: ^Game, v1, v2, p: Vec2, clr: u32) {
+    // TODO
 }
 
 pack_rgba :: proc(r, g, b, a: u8) -> u32 {
