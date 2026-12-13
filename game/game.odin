@@ -85,7 +85,7 @@ destroy :: proc (game: ^Game) {
     xfer_buffer := game.xfer_buffer
     fb_texture := game.fb_texture
 
-    if pixels != nil do delete(game.pixels)
+    if pixels != nil do delete(pixels)
     if xfer_buffer != nil do SDL.ReleaseGPUTransferBuffer(gpu, xfer_buffer)
     if fb_texture != nil do SDL.ReleaseGPUTexture(gpu, fb_texture)
     if window != nil && gpu != nil do SDL.ReleaseWindowFromGPUDevice(gpu, window)
