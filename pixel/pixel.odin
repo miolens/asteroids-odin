@@ -9,6 +9,9 @@ import "../vector"
 Vec2 :: vector.Vec2
 Game :: game.Game
 
+WHITE :: 0xFFFF_FFFF
+BLACK :: 0x0000_0000
+
 write :: proc(game_s: ^Game, x,y: u32, clr: u32) {
     width: u32 = game_s.width
     height: u32 = game_s.height
@@ -46,9 +49,7 @@ line :: proc(game_s: ^Game, v1, v2: Vec2, clr: u32) {
         y += y_i
     }
 }
-
 rasterize :: proc(game_s: ^Game, x, y, z: Vec2, clr: u32) {
-    
     p_in_edge :: #force_inline proc(a, b, p: Vec2) -> bool {
         e := a - b
         e_r := Vec2{e.y, -e.x}
@@ -60,18 +61,16 @@ rasterize :: proc(game_s: ^Game, x, y, z: Vec2, clr: u32) {
         return p_in_edge(a, b, p) && p_in_edge(b, c, p) && p_in_edge(c, a, p)
     }
 
-    rx1, ry1, rx2, ry2: f32
-
-    rx1 = min(x.x, y.x, z.x)
-    ry1 = min(x.y, y.y, z.y)
-    rx2 = max(x.x, y.x, z.x)
-    ry2 = max(x.y, y.y, z.y)
+    rx1 := min(x.x, y.x, z.x)
+    ry1 := min(x.y, y.y, z.y)
+    rx2 := max(x.x, y.x, z.x) 
+    ry2 := max(x.y, y.y, z.y)
 
     for iy in ry1..<ry2 {
         for ix in rx1..<rx2 {
             if !p_in(x, y, z, Vec2{ix + 0.5, iy + 0.5}) do continue
 
-            write(game_s, u32(ix), u32(iy), clr + u32(ix) << 8) 
+            write(game_s, u32(ix), u32(iy), clr) 
         }
     }
 }
