@@ -43,20 +43,12 @@ main :: proc() {
         angle = 0
     }
     
-    obj := Object{
-        vertices = {
-            {200, 600},
-            {100, 500},
-            {50, 350}
-        },
-        velocity = Vec2{}
-    }
-
     e: SDL.Event
 
     main_l: for {
         slice.fill(game_s.pixels, CLR_CLR)
         player.update(&plr, &game_s)
+        game.rast_obj(&obj, &game_s)
         render.frame(&game_s)
 
         for SDL.PollEvent(&e) {

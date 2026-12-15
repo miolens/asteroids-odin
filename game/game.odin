@@ -22,7 +22,6 @@ Game :: struct {
     objects: [dynamic]Object
 }
 
-
 init :: proc() -> (Game, cstring) {
     if !SDL.Init(INIT_FLAGS) {
         return Game{}, SDL.GetError()
