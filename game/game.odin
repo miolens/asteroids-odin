@@ -1,6 +1,9 @@
 package game
 
 import SDL "vendor:sdl3"
+import "../vector"
+
+Vec2 :: vector.Vec2
 
 WINDOW_NAME     :: "Asteroids"
 WINDOW_WIDTH    :: 1000 
@@ -11,12 +14,14 @@ INIT_FLAGS :: SDL.INIT_VIDEO
 
 Game :: struct {
     window: ^SDL.Window,
-    width, height: u32,
+    width, height: f32,
     gpu: ^SDL.GPUDevice,
     fb_texture: ^SDL.GPUTexture,
     xfer_buffer: ^SDL.GPUTransferBuffer,
     pixels: []u32,
+    objects: [dynamic]Object
 }
+
 
 init :: proc() -> (Game, cstring) {
     if !SDL.Init(INIT_FLAGS) {
@@ -76,6 +81,12 @@ init :: proc() -> (Game, cstring) {
     }
 
     return game, nil
+}
+
+draw :: proc(game: ^Game) {
+    for &object in game.objects {
+
+    }
 }
 
 destroy :: proc (game: ^Game) {

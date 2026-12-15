@@ -22,8 +22,8 @@ frame :: proc(game_s: ^Game) {
     if cmd == nil do return 
 
     window      := game_s.window
-    width       := game_s.width
-    height      := game_s.height
+    width       := u32(game_s.width)
+    height      := u32(game_s.height)
     gpu         := game_s.gpu
     fb_texture  := game_s.fb_texture
     xfer_buffer := game_s.xfer_buffer

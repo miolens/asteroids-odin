@@ -1,38 +1,34 @@
 package pixel
-
 import "core:math"
 import "core:math/linalg"
 import SDL "vendor:sdl3"
-import "../game"
 import "../vector"
 
 Vec2 :: vector.Vec2
-Game :: game.Game
 
 WHITE :: 0xFFFF_FFFF
 BLACK :: 0x0000_0000
 
-write :: proc(game_s: ^Game, x,y: u32, clr: u32) {
-    width: u32 = game_s.width
-    height: u32 = game_s.height
+to_u32 ::#force_inline proc(x: f32) -> u32 {
+    return u32(math.round(x))
+}
+
+write :: proc(pixels: ^[]u32, width, height, x, y, clr: u32) {
 
     if x < 0 || x > width - 1 || y < 0 || y > height - 1 do return 
 
-    game_s.pixels[y * width + x] = clr
+    pixels[y * width + x] = clr
 }
 
-line :: proc(game_s: ^Game, v1, v2: Vec2, clr: u32) {
+line :: proc(pixels: ^[]u32, width, height: f32, v1, v2: Vec2, clr: u32) {
     dx := v2.x - v1.x 
     dy := v2.y - v1.y
 
     dir := max(abs(dx), abs(dy))
 
-    f ::#force_inline proc(x: f32) -> u32 {
-        return u32(math.round(x))
-    }
 
     if dir == 0.0 {
-        write(game_s, f(v1.x), f(v1.y), clr)
+        write(pixels, to_u32(width), to_u32(height), to_u32(v1.x), to_u32(v1.y), clr)
         return
     }
 
@@ -43,13 +39,13 @@ line :: proc(game_s: ^Game, v1, v2: Vec2, clr: u32) {
     y := v1.y
 
     for _ in 0..<dir {
-        write(game_s, f(x), f(y), clr)
+        write(pixels, to_u32(width), to_u32(height), to_u32(x), to_u32(y), clr) 
 
         x += x_i 
         y += y_i
     }
 }
-rasterize :: proc(game_s: ^Game, x, y, z: Vec2, clr: u32) {
+rasterize :: proc(pixels: ^[]u32, width, height: f32, x, y, z: Vec2, clr: u32) {
     p_in_edge :: #force_inline proc(a, b, p: Vec2) -> bool {
         e := a - b
         e_r := Vec2{e.y, -e.x}
@@ -70,7 +66,7 @@ rasterize :: proc(game_s: ^Game, x, y, z: Vec2, clr: u32) {
         for ix in rx1..<rx2 {
             if !p_in(x, y, z, Vec2{ix + 0.5, iy + 0.5}) do continue
 
-            write(game_s, u32(ix), u32(iy), clr) 
+            write(pixels, to_u32(width), to_u32(height), to_u32(ix), to_u32(iy), clr) 
         }
     }
 }
