@@ -45,6 +45,7 @@ line :: proc(pixels: ^[]u32, width, height: f32, v1, v2: Vec2, clr: u32) {
         y += y_i
     }
 }
+
 rasterize :: proc(pixels: ^[]u32, width, height: f32, x, y, z: Vec2, clr: u32) {
     p_in_edge :: #force_inline proc(a, b, p: Vec2) -> bool {
         e := a - b

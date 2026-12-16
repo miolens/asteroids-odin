@@ -9,6 +9,7 @@ import "../pixel"
 import "../vector"
 
 Game :: game.Game
+Object :: game.Object
 Vec2 :: vector.Vec2
 
 PLR_CLR :: pixel.WHITE
@@ -51,14 +52,40 @@ draw :: proc(p: ^Player, game_s: ^Game) {
     pixel.rasterize(&pixels, width, height, vertices.x, vertices.y, vertices.z, pixel.WHITE)
 }
 
-S_DELTA :: 2.0
-S_CD    :: 1.0
+S_DELTA     :: 6.0
+S_CD        :: .5
+S_SIZE_X    :: 10
+S_SIZE_Y    :: 20
 
 shoot :: proc(p: ^Player, game_s: ^Game) {
-    if p.cd <= 0 do return 
+    if p.cd > 0 do return 
 
+    vertices := p.vertices
+    angle := p.angle
+    rad := math.to_radians(angle)
+    rot := linalg.matrix2_rotate(rad)
+    piv := (vertices[0] + vertices[1] + vertices[2]) / 3.0
 
+    forward := Vec2{
+        math.cos(math.to_radians(angle - 90.0)),
+        math.sin(math.to_radians(angle - 90.0))
+    }
 
+    piv += forward * 15.0
+
+    o := Object{
+        vertices = {
+            piv,
+            piv + rot * Vec2{S_SIZE_X, S_SIZE_Y},
+            piv + rot * Vec2{-S_SIZE_X, S_SIZE_Y}
+        },
+        velocity = {
+            math.cos(math.to_radians(angle - 90.0)) * S_DELTA,
+            math.sin(math.to_radians(angle - 90.0)) * S_DELTA
+        }
+    }
+
+    game.add_obj(o, game_s)
     p.cd = S_CD
 }
 
@@ -84,10 +111,22 @@ read :: proc(p: ^Player, game_s: ^Game) {
         f_each(&p.vertices, Vec2{0, -P_DELTA})
     }
     if key_states[SDL.Scancode.S] {
-        f_each(&p.vertices, Vec2{0, P_DELTA})
+       f_each(&p.vertices, Vec2{0, P_DELTA})
     }
 
     if key_states[SDL.Scancode.SPACE] {
         shoot(p, game_s)
     }
+}
+
+point_to_mouse :: proc(p: ^Player, mx, my: f32) {
+    pav := vector.vertices_avg(p.vertices[:])
+    px, py := pav.x, pav.y
+
+    dx := mx - px 
+    dy := my - py
+
+    a := math.to_degrees(math.atan2(dy, dx)) + 90 
+
+    p.angle = math.mod(a, 360)
 }
