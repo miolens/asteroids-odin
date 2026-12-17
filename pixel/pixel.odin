@@ -60,10 +60,10 @@ rasterize :: proc(pixels: ^[]u32, width, height: f32, x, y, z: Vec2, clr: u32) {
         return p_in_edge(a, b, p) && p_in_edge(b, c, p) && p_in_edge(c, a, p)
     }
 
-    rx1 := min(x.x, y.x, z.x)
-    ry1 := min(x.y, y.y, z.y)
-    rx2 := max(x.x, y.x, z.x) 
-    ry2 := max(x.y, y.y, z.y)
+    rx1 := clamp(min(x.x, y.x, z.x), 0, width)
+    ry1 := clamp(min(x.y, y.y, z.y), 0, height)
+    rx2 := clamp(max(x.x, y.x, z.x), 0, width) 
+    ry2 := clamp(max(x.y, y.y, z.y), 0, height)
 
     for iy in ry1..<ry2 {
         for ix in rx1..<rx2 {
