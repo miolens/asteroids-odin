@@ -5,7 +5,7 @@ import "../pixel"
 import "../vector"
 
 Object :: struct {
-    vertices: []Vec2,
+    vertices: [dynamic]Vec2,
     velocity: Vec2,
     type: enum {
         projectile,
@@ -13,13 +13,10 @@ Object :: struct {
     }
 }
 
-add_obj :: proc(o: Object, game_s: ^Game) {
-    o_cpy := o
-    o_cpy.vertices = make([]Vec2, len(o.vertices))
-    copy(o_cpy.vertices, o.vertices)
-    vector.wind_cw(o_cpy.vertices)
+add_obj :: proc(o: ^Object, game_s: ^Game) {
+    vector.wind_cw(o.vertices[:])
 
-    append(&game_s.objects, o_cpy)
+    append(&game_s.objects, o^)
 }
 
 update_obj :: proc(o: ^Object, game_s: ^Game) {
@@ -39,12 +36,13 @@ rast_obj :: proc(o: ^Object, game_s: ^Game) {
     width := game_s.width
     height := game_s.height
 
-    for i in 0..<len(vertices)-2 {
-        v1, v2, v3: Vec2
+    v1 := vertices[0]
 
-        v1 = vertices[i]
-        v2 = vertices[i + 1]
-        v3 = vertices[i + 2]
+    for i in 1..<len(vertices)-1 {
+        v2, v3: Vec2
+
+        v2 = vertices[i]
+        v3 = vertices[i + 1]
 
         pixel.rasterize(&pixels, width, height, v1, v2, v3, pixel.WHITE)
     }

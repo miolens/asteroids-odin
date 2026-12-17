@@ -1,5 +1,6 @@
 package vector
 
+import "core:math/linalg"
 import "core:slice"
 
 Vec2 :: [2]f32
@@ -12,15 +13,13 @@ to_absolute :: proc(width, height: f32, v: Vec2) -> Vec2 {
 }
 
 wind_cw :: proc(vs: []Vec2) {
-    if len(vs) != 3 do return
+    ab := vs[1] - vs[0]
+    ac := vs[2] - vs[0]
 
-    area2 := (vs[1].x - vs[0].x) * (vs[2].y - vs[0].y) -
-    (vs[1].y - vs[0].y) * (vs[2].x - vs[0].x)
+    cross := linalg.cross(ab, ac)
 
-    if area2 < 0 {
-        tmp := vs[1]
-        vs[1] = vs[2]
-        vs[2] = tmp
+    if cross < 0.0 {
+        vs[1], vs[2] = vs[2], vs[1]
     }
 }
 

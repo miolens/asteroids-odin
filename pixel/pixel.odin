@@ -1,4 +1,6 @@
 package pixel
+
+import "core:time"
 import "core:math"
 import "core:math/linalg"
 import SDL "vendor:sdl3"
@@ -51,7 +53,7 @@ rasterize :: proc(pixels: ^[]u32, width, height: f32, x, y, z: Vec2, clr: u32) {
         e := a - b
         e_r := Vec2{e.y, -e.x}
 
-        return linalg.dot(e_r, p - a) >= 0
+        return linalg.dot(e_r, p - a) >= 0.0
     }
 
     p_in :: proc(a, b, c, p: Vec2) -> bool {

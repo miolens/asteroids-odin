@@ -1,3 +1,5 @@
+#+feature dynamic-literals
+
 package player 
 
 import "core:fmt"
@@ -85,7 +87,7 @@ shoot :: proc(p: ^Player, game_s: ^Game) {
         }
     }
 
-    game.add_obj(o, game_s)
+    game.add_obj(&o, game_s)
     p.cd = S_CD
 }
 

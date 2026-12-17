@@ -1,3 +1,5 @@
+#+feature dynamic-literals
+
 package main
 
 import "core:mem"
@@ -42,6 +44,10 @@ main :: proc() {
             vector.to_absolute(f32(width), f32(height), {0, PLR_SIZE * 2})
         },
         angle = 0
+    }
+
+    for _ in 0..<25 {
+        game.add_ast(&game_s)
     }
 
     e: SDL.Event

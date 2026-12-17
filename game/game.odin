@@ -1,5 +1,8 @@
 package game
 
+import "core:math"
+import "core:math/rand"
+import "core:math/linalg"
 import "core:fmt"
 import SDL "vendor:sdl3"
 import "../vector"
@@ -7,8 +10,8 @@ import "../vector"
 Vec2 :: vector.Vec2
 
 WINDOW_NAME     :: "Asteroids"
-WINDOW_WIDTH    :: 1000 
-WINDOW_HEIGHT   :: 1000  
+WINDOW_WIDTH    :: 800 
+WINDOW_HEIGHT   :: 600 
 WINDOW_FLAGS    :: SDL.WindowFlags{}
 
 INIT_FLAGS :: SDL.INIT_VIDEO
@@ -87,7 +90,17 @@ init :: proc() -> (Game, cstring) {
 }
 
 update :: proc(game_s: ^Game) {
+    fmt.println(len(game_s.objects))
     objects := &game_s.objects
+
+    check_collision :: proc(o: ^Object, game_s: ^Game, i: u32) {
+        objects := &game_s.objects
+
+        for object, j in objects {
+            if i == u32(j) do continue 
+
+        }
+    }
 
     #reverse obj_loop: for &object, i in objects {
         vertices := object.vertices 
@@ -113,6 +126,46 @@ update :: proc(game_s: ^Game) {
     }
 }
 
+AST_MIN_RADIUS  :: 35
+AST_MAX_RADIUS  :: 65
+
+AST_MIN_RADIUSF :: 0.7
+AST_MAX_RADIUSF :: 1.2
+
+AST_V           :: 1
+
+add_ast :: proc(game_s: ^Game) {
+    vn := rand.uint32_range(6, 10)
+
+    ast := Object{
+        velocity = {
+            rand.float32_range(-AST_V,AST_V),
+            rand.float32_range(-AST_V,AST_V)
+        },
+        type = .asteroid
+    }
+
+    ax := rand.float32_range(0, game_s.width)
+    ay := rand.float32_range(0, game_s.height)
+
+    cur_ang: f32 = 0.0
+    r := rand.float32_range(AST_MIN_RADIUS, AST_MAX_RADIUS)
+
+    for i in 0..<vn {
+        vx: f32 = ax + f32(math.cos(math.to_radians(cur_ang))) * r * rand.float32_range(AST_MIN_RADIUSF, AST_MAX_RADIUSF)
+        vy: f32 = ay + f32(math.sin(math.to_radians(cur_ang))) * r * rand.float32_range(AST_MIN_RADIUSF, AST_MAX_RADIUSF)
+
+        append(&ast.vertices, Vec2{vx, vy})
+
+        cur_ang += rand.float32_range(20,60)
+
+        if cur_ang >= 360.0 do break
+    }
+
+
+    add_obj(&ast, game_s)
+}
+
 destroy :: proc (game_s: ^Game) {
     objects := game_s.objects
     pixels := game_s.pixels
@@ -128,7 +181,6 @@ destroy :: proc (game_s: ^Game) {
     if window != nil && gpu != nil do SDL.ReleaseWindowFromGPUDevice(gpu, window)
     if window != nil do SDL.DestroyWindow(window) 
     if gpu != nil do SDL.DestroyGPUDevice(gpu)
-
 
     SDL.Quit()
 }
