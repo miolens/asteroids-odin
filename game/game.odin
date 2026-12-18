@@ -5,13 +5,14 @@ import "core:math/rand"
 import "core:math/linalg"
 import "core:fmt"
 import SDL "vendor:sdl3"
+import "../pixel"
 import "../vector"
 
 Vec2 :: vector.Vec2
 
 WINDOW_NAME     :: "Asteroids"
 WINDOW_WIDTH    :: 800 
-WINDOW_HEIGHT   :: 600 
+WINDOW_HEIGHT   :: 800 
 WINDOW_FLAGS    :: SDL.WindowFlags{}
 
 INIT_FLAGS :: SDL.INIT_VIDEO
@@ -23,9 +24,15 @@ Game :: struct {
     fb_texture: ^SDL.GPUTexture,
     xfer_buffer: ^SDL.GPUTransferBuffer,
     pixels: []u32,
+    stars: []u32,
     objects: [dynamic]Object,
-    elapsed_t: f32
+    elapsed_t: f32,
+    hiscore: u32,
+    score: u32
 }
+
+STARS_MIN_FREQ  :: 800 
+STARS_MAX_FREQ  :: 1200
 
 init :: proc() -> (Game, cstring) {
     if !SDL.Init(INIT_FLAGS) {
@@ -77,20 +84,34 @@ init :: proc() -> (Game, cstring) {
     if game_s.xfer_buffer == nil {
         return Game{}, SDL.GetError()
     }
+
+    screen_size: u32 = WINDOW_WIDTH * WINDOW_HEIGHT
     
-    game_s.pixels = make([]u32, WINDOW_WIDTH * WINDOW_HEIGHT)
+    game_s.pixels = make([]u32, screen_size)
 
     if game_s.pixels == nil {
-        return Game{}, "make failed\n"
+        return Game{}, "make: pixels failed\n"
     }
+
+    game_s.stars = make([]u32, screen_size)
+
+    if game_s.stars == nil {
+        return Game{}, "make: stars failed\n"
+    }
+
+    for i: u32 = 0; i < screen_size - 1; {
+        game_s.stars[i] = rand.uint32_range(0xFFFF_0000, 0xFFFF_FFFF) 
+
+        i += rand.uint32_range(STARS_MIN_FREQ, STARS_MAX_FREQ)
+    } 
 
     game_s.objects = [dynamic]Object{}
 
     return game_s, nil
 }
 
+
 update :: proc(game_s: ^Game) {
-    fmt.println(len(game_s.objects))
     objects := &game_s.objects
 
     check_collision :: proc(o: ^Object, game_s: ^Game, i: u32) {
@@ -102,6 +123,22 @@ update :: proc(game_s: ^Game) {
         }
     }
 
+    apply_stars :: proc(game_s: ^Game) {
+        pixels := game_s.pixels
+        width := u32(game_s.width)
+        height := u32(game_s.height)
+
+        screen_size := width * height
+        stars := game_s.stars
+
+        for i in 0..<screen_size {
+            if stars[i] != 0 {
+                pixel.write(&pixels, width, height, i % width, i / height, stars[i])
+            }
+        }
+    }
+
+    apply_stars(game_s)
     #reverse obj_loop: for &object, i in objects {
         vertices := object.vertices 
 
@@ -127,12 +164,12 @@ update :: proc(game_s: ^Game) {
 }
 
 AST_MIN_RADIUS  :: 35
-AST_MAX_RADIUS  :: 65
+AST_MAX_RADIUS  :: 75
 
-AST_MIN_RADIUSF :: 0.7
-AST_MAX_RADIUSF :: 1.2
+AST_MIN_RADIUSF :: 0.9
+AST_MAX_RADIUSF :: 1.1
 
-AST_V           :: 1
+AST_V           :: 0.5
 
 add_ast :: proc(game_s: ^Game) {
     vn := rand.uint32_range(6, 10)

@@ -20,7 +20,7 @@ Object      :: game.Object
 Player      :: player.Player
 Vec2        :: vector.Vec2
 
-CLR_CLR     :: 0x00FF_1100
+CLR_CLR     :: 0xFF11_0000
 PLR_SIZE :: 15
 
 main :: proc() {
@@ -46,7 +46,7 @@ main :: proc() {
         angle = 0
     }
 
-    for _ in 0..<25 {
+    for _ in 0..<5 {
         game.add_ast(&game_s)
     }
 
@@ -61,8 +61,6 @@ main :: proc() {
             #partial switch e.type {
             case .QUIT:
                 break main_l
-            case .MOUSE_MOTION:
-                player.point_to_mouse(&plr, e.motion.x, e.motion.y)
             }
         }
     }

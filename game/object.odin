@@ -27,6 +27,8 @@ update_obj :: proc(o: ^Object, game_s: ^Game) {
     }
 }
 
+AST_CLR         :: 0xFF77_5555
+
 rast_obj :: proc(o: ^Object, game_s: ^Game) {
     vertices := o.vertices
     
@@ -38,13 +40,21 @@ rast_obj :: proc(o: ^Object, game_s: ^Game) {
 
     v1 := vertices[0]
 
+    clr: u32
+
+    if o.type == .asteroid {
+        clr = AST_CLR
+    } else {
+        clr = pixel.WHITE
+    }
+
     for i in 1..<len(vertices)-1 {
         v2, v3: Vec2
 
         v2 = vertices[i]
         v3 = vertices[i + 1]
 
-        pixel.rasterize(&pixels, width, height, v1, v2, v3, pixel.WHITE)
+        pixel.rasterize(&pixels, width, height, v1, v2, v3, clr / u32(i))
     }
 }
 

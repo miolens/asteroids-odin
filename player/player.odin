@@ -18,15 +18,22 @@ PLR_CLR :: pixel.WHITE
 
 Player :: struct {
     vertices: [3]Vec2,
+    velocity: Vec2,
     angle: f32,
     cd: f32
 }
 
 update :: proc(p: ^Player, game_s: ^Game) {
+    for &vertice in p.vertices {
+        vertice += p.velocity
+    }
+
     read(p, game_s)
     draw(p, game_s)
 
     p.cd -= 0.01
+
+    p.velocity *= 0.85
 }
 
 draw :: proc(p: ^Player, game_s: ^Game) {
@@ -54,7 +61,7 @@ draw :: proc(p: ^Player, game_s: ^Game) {
     pixel.rasterize(&pixels, width, height, vertices.x, vertices.y, vertices.z, pixel.WHITE)
 }
 
-S_DELTA     :: 6.0
+S_DELTA     :: 10.0
 S_CD        :: .5
 S_SIZE_X    :: 10
 S_SIZE_Y    :: 20
@@ -91,29 +98,26 @@ shoot :: proc(p: ^Player, game_s: ^Game) {
     p.cd = S_CD
 }
 
-P_DELTA :: 2.5
+P_DELTA :: 1.0
 A_DELTA :: 3.0
 
 read :: proc(p: ^Player, game_s: ^Game) {
     key_states := SDL.GetKeyboardState(nil)
 
-    f_each :: #force_inline proc(vs: ^[3]Vec2, dv: Vec2) {
-        vs.x += dv
-        vs.y += dv
-        vs.z += dv
-    }
+
+    angle := math.to_radians(p.angle + 90.0)
 
     if key_states[SDL.Scancode.A] {
-        f_each(&p.vertices, Vec2{-P_DELTA, 0})
+        p.angle -= A_DELTA
     }
     if key_states[SDL.Scancode.D] {
-        f_each(&p.vertices, Vec2{P_DELTA, 0})
+        p.angle += A_DELTA
     }
     if key_states[SDL.Scancode.W] {
-        f_each(&p.vertices, Vec2{0, -P_DELTA})
+        p.velocity += -Vec2{math.cos(angle), math.sin(angle)} * P_DELTA
     }
     if key_states[SDL.Scancode.S] {
-       f_each(&p.vertices, Vec2{0, P_DELTA})
+        p.velocity += Vec2{math.cos(angle), math.sin(angle)} * P_DELTA
     }
 
     if key_states[SDL.Scancode.SPACE] {
@@ -121,14 +125,3 @@ read :: proc(p: ^Player, game_s: ^Game) {
     }
 }
 
-point_to_mouse :: proc(p: ^Player, mx, my: f32) {
-    pav := vector.vertices_avg(p.vertices[:])
-    px, py := pav.x, pav.y
-
-    dx := mx - px 
-    dy := my - py
-
-    a := math.to_degrees(math.atan2(dy, dx)) + 90 
-
-    p.angle = math.mod(a, 360)
-}

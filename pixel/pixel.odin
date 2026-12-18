@@ -48,12 +48,14 @@ line :: proc(pixels: ^[]u32, width, height: f32, v1, v2: Vec2, clr: u32) {
     }
 }
 
+EPSILON :: -50
+
 rasterize :: proc(pixels: ^[]u32, width, height: f32, x, y, z: Vec2, clr: u32) {
     p_in_edge :: #force_inline proc(a, b, p: Vec2) -> bool {
         e := a - b
         e_r := Vec2{e.y, -e.x}
 
-        return linalg.dot(e_r, p - a) >= 0.0
+        return linalg.dot(e_r, p - a) >= EPSILON
     }
 
     p_in :: proc(a, b, c, p: Vec2) -> bool {
@@ -75,7 +77,7 @@ rasterize :: proc(pixels: ^[]u32, width, height: f32, x, y, z: Vec2, clr: u32) {
 }
 
 pack_rgba :: proc(r, g, b, a: u8) -> u32 {
-    return u32(r) | u32(g) << 8 | u32(b) << 16 | u32(a) << 24 
+    return u32(a) | u32(r) << 8 | u32(g) << 16 | u32(b) << 24 
 }
 
 unpack_rgba :: proc(clr: u32) -> [4]u8 {
